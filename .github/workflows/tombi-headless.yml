@@ -29,8 +29,8 @@ jobs:
         shell: bash
         env:
           TAG: ${{ inputs.tag }}
-          PATCH_BASE: ee0f2827f28a70ef46dc7cbe6a16c21bab4472f8
-          PATCH_HEAD: 7f6fbca3e26d7523eecc8ba4f15b1903f10c8b24
+          PATCH_BASE: 3130f2817b87e66cf2e19c48946209c1623b6549
+          PATCH_HEAD: 2935c50b1db6c61d4386d4f9fc9451737aefac34
         run: |
           tag=${TAG:-$(cat .github/tombi-headless-version.txt)}
           [[ "$tag" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]] || { echo "Expected vMAJOR.MINOR.PATCH"; exit 1; }
