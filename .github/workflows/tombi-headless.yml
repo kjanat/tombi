@@ -52,5 +52,5 @@ jobs:
             cherry-pick -x "$PATCH_BASE..$PATCH_HEAD"
 
           if [[ "$GITHUB_EVENT_NAME" != pull_request ]]; then
-            git push origin "HEAD:$branch"
+            git push --force-with-lease="$branch:" origin "HEAD:$branch"
           fi
