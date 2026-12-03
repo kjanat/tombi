@@ -93,6 +93,8 @@ workflows:
         - 'actions/upload-artifact@v7.0.2'
         - 'snapcore/action-build@v1.3.0'
         - 'snapcore/action-publish@v1.2.0'
+    '.github/workflows/tombi-headless.yml':
+        - 'actions/checkout@v7.0.1'
     '.github/workflows/toml-test.yml':
         - 'actions/checkout@v7.0.1'
         - 'jdx/mise-action@v5.0.0'

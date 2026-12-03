@@ -1,0 +1,56 @@
+name: Tombi headless branch
+
+on:
+  pull_request:
+    paths: [.github/tombi-headless-version.txt, .github/workflows/tombi-headless.yml]
+  push:
+    branches: [main]
+    paths: [.github/tombi-headless-version.txt, .github/workflows/tombi-headless.yml]
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Upstream tag (empty uses the pinned version)"
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  replay:
+    if: github.repository == 'kjanat/tombi' && (github.event_name == 'pull_request' || github.ref == 'refs/heads/main')
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: ${{ github.event_name != 'pull_request' }}
+      - name: Replay the headless patches
+        shell: bash
+        env:
+          TAG: ${{ inputs.tag }}
+          PATCH_BASE: ee0f2827f28a70ef46dc7cbe6a16c21bab4472f8
+          PATCH_HEAD: 7f6fbca3e26d7523eecc8ba4f15b1903f10c8b24
+        run: |
+          tag=${TAG:-$(cat .github/tombi-headless-version.txt)}
+          [[ "$tag" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]] || { echo "Expected vMAJOR.MINOR.PATCH"; exit 1; }
+          branch=refs/heads/dprint/${tag}-headless
+          if [[ "$GITHUB_EVENT_NAME" != pull_request ]]; then
+            if git ls-remote --exit-code --heads origin "$branch"; then
+              echo "$branch already exists; leaving it unchanged."
+              exit 0
+            else
+              status=$?
+              [[ "$status" == 2 ]] || exit "$status"
+            fi
+          fi
+
+          git fetch --no-tags origin "$PATCH_HEAD"
+          git fetch --no-tags https://github.com/tombi-toml/tombi.git "refs/tags/$tag"
+          git switch --detach 'FETCH_HEAD^{commit}'
+          git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' \
+            cherry-pick -x "$PATCH_BASE..$PATCH_HEAD"
+
+          if [[ "$GITHUB_EVENT_NAME" != pull_request ]]; then
+            git push --force-with-lease="$branch:" origin "HEAD:$branch"
+          fi
